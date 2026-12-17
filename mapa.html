@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de 1 página — Jornada do Aluno · SpeakJourney</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marinho:#233467; --azul:#035B9F; --amarelo:#D9C321;
+  --cinza:#5b6472; --borda:#e3e8ef; --verde:#1e7a46; --verde-claro:#e7f4ec;
+  --ambar:#8a6d1a; --ambar-claro:#fbf3d5; --vermelho:#b3341f;
+  --fonte-titulo:"Space Grotesk",sans-serif; --fonte-texto:"DM Sans",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fonte-texto);color:#1c2430;background:#f4f6fa;font-size:13.5px;line-height:1.4}
+.folha{max-width:900px;margin:0 auto;background:#fff;padding:26px 32px 26px;min-height:100vh}
+header{display:flex;align-items:center;gap:13px;border-bottom:3px solid var(--amarelo);padding-bottom:10px;margin-bottom:12px}
+header .marca{width:30px;height:30px;border-radius:8px;background:var(--marinho);color:var(--amarelo);display:flex;align-items:center;justify-content:center;font-family:var(--fonte-titulo);font-weight:700;font-size:15px;flex:none}
+h1{font-family:var(--fonte-titulo);font-size:19px;color:var(--marinho);line-height:1.2}
+header .sub{color:var(--cinza);font-size:11.5px;margin-top:2px}
+h2{font-family:var(--fonte-titulo);font-size:14px;color:var(--marinho);margin:13px 0 7px;display:flex;align-items:center;gap:8px}
+h2 .n{width:20px;height:20px;border-radius:6px;background:var(--azul);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.fluxos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.fluxo{border:1px solid var(--borda);border-radius:10px;padding:9px 11px;background:#fafbfd}
+.fluxo h3{font-family:var(--fonte-titulo);font-size:12.5px;color:var(--azul);margin-bottom:6px}
+.trava{margin-bottom:6px}
+.trava:last-child{margin-bottom:0}
+.trava b{display:block;font-size:12.5px;color:#1c2430}
+.trava small{color:var(--cinza);font-size:11.5px;display:block;margin-top:1px}
+.trava .porque{color:var(--vermelho);font-size:11.5px;display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-family:var(--fonte-titulo);text-align:left;color:var(--marinho);font-size:11px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--marinho);padding:4px 7px}
+td{border-bottom:1px solid var(--borda);padding:5px 7px;vertical-align:top}
+td.sol b{color:#1c2430}
+td.sol small{color:var(--cinza);display:block;font-size:11.5px;margin-top:1px}
+.badge{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+.alto{background:var(--verde-claro);color:var(--verde)}
+.medio{background:var(--ambar-claro);color:var(--ambar)}
+.baixa{background:#e8eef7;color:var(--azul)}
+.ordem{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--marinho);color:var(--amarelo);font-weight:700;font-size:12px;text-align:center;line-height:22px}
+.ataque{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.passo{border-left:3px solid var(--amarelo);padding:2px 0 2px 9px}
+.passo b{font-family:var(--fonte-titulo);font-size:12.5px;color:var(--marinho);display:block}
+.passo small{color:var(--cinza);font-size:11.5px;display:block;margin-top:2px}
+.nota{background:var(--ambar-claro);border:1px solid var(--amarelo);border-radius:8px;padding:7px 11px;font-size:11.5px;color:var(--ambar);margin-top:11px}
+footer{margin-top:10px;color:var(--cinza);font-size:10.5px;display:flex;justify-content:space-between}
+@media print{
+  @page{size:A4 portrait;margin:9mm}
+  body{font-size:10.8px;line-height:1.32;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .folha{max-width:none;padding:0;min-height:0}
+  header{padding-bottom:7px;margin-bottom:8px} h1{font-size:15.5px} header .sub{font-size:10px}
+  h2{font-size:12px;margin:9px 0 5px} h2 .n{width:17px;height:17px;font-size:10.5px;line-height:17px}
+  .fluxos{gap:7px} .fluxo{padding:6px 8px} .fluxo h3{font-size:11px;margin-bottom:4px}
+  .trava{margin-bottom:4px} .trava b{font-size:10.6px} .trava small,.trava .porque{font-size:9.8px}
+  table{font-size:10.6px} th{font-size:9.5px;padding:3px 5px} td{padding:3.5px 5px}
+  td.sol small{font-size:9.8px} .badge{font-size:9.5px;padding:0 7px}
+  .ordem{width:18px;height:18px;font-size:10px;line-height:18px}
+  .ataque{gap:8px} .passo b{font-size:10.6px} .passo small{font-size:9.8px}
+  .nota{font-size:9.8px;padding:5px 9px;margin-top:8px}
+  footer{font-size:9px;margin-top:7px}
+}
+</style>
+</head>
+<body>
+<div class="folha">
+  <header>
+    <div class="marca">SJ</div>
+    <div>
+      <h1>Desafio · Analista de Tech e IA — mapa de diagnóstico e plano de ação</h1>
+      <div class="sub"><b>Resumo:</b> Escola de inglês online · 4.200 alunos vigentes · 350 vendas/mês · 1.300 conversas de suporte/mês com 2 pessoas</div>
+    </div>
+  </header>
+
+  <h2><span class="n">1</span>Onde cada fluxo trava, e por quê</h2>
+  <div class="fluxos">
+    <div class="fluxo">
+      <h3>Fluxo 1 · Da compra ao acesso</h3>
+      <div class="trava"><b>Aluno que pagou fica sem acesso imediato.</b>
+        <small>Hora porque a planilha de acesso não foi atualizada...</small>
+        <small>Ou porquê o aluno compra com um e-mail, e tenta entrar na comunidade com outro</small>
+        <small>Aluno que pagou fica sem acesso, nasce um novo ticket.</small>
+        <span class="porque">Raiz dos 31% de tickets "comprei e não tenho acesso".</span>
+      </div>
+    </div>
+    <div class="fluxo">
+      <h3>Fluxo 2 · Suporte</h3>
+      <div class="trava"><b>Não existe visão única do aluno</b>
+        <small>Cada caso de acesso exige consulta a pagamento, CRM e comunidade — um de cada vez.</small>
+        <small>Qualquer pico derruba o tempo de resposta.</small>
+        <small>Dúvida de nível vira ticket, (14%) existe porque o aluno não se situa sozinho.</small>
+        <span class="porque">Este volume no suporte é evitável.</span></div>
+    </div>
+    <div class="fluxo">
+      <h3>Fluxo 3 · Nível do aluno</h3>
+      <div class="trava"><b>Mudar de nível custa +20 min de professor</b>
+        <small>2 professores para 4.200 alunos; fila de espera em 3 semanas.</small>
+        <small>Nenhuma informação de nível antes da conversa de 20 minutos.</small>
+        <small>Professor avalia de zero o que uma triagem já ordenaria</small>
+        <span class="porque">60% dos alunos vigentes nunca foram avaliados.</span></div>
+    </div>
+  </div>
+
+  <h2><span class="n">2</span>Soluções propostas</h2>
+  <table>
+    <tr><th style="width:24px"></th><th style="width:35%">Solução</th><th>Ataca</th><th style="width:80px">Impacto</th><th style="width:104px">Complexidade</th></tr>
+    <tr>
+      <td><span class="ordem">1</span></td>
+      <td class="sol"><b>Painel "Jornada do aluno" + Autoavaliação</b><small>Acesso rápido a informações do  aluno (compra → acesso → nível), mostrando a fila de pendências em tempo real: oferta sem regra, e-mail divergente, reembolso a revisar, vencimento estimado. Substitui o relatório semanal e a busca em 3 sistemas.</small><br><small>Autoavaliação posiciona o nível do aluno; o professor recebe fila com pontuação, respostas e sugestão de nível — e só decide, marcando 1:1 quando precisar.</small></td>
+      <td>Fluxos 1 e 2 — pendências param de depender de relatório manual; atendente responde olhando uma tela<br><br> Fluxo 3 — fila de 3 semanas tende a cair; 60% sem avaliação começam a ser cobertos; turmas mais homogêneas</td>
+      <td><span class="badge alto">Alto</span></td>
+      <td><span class="badge alto">Alta</span> <br><small style="color:var(--cinza)"><a href="index.html" style="color:var(--cinza)">protótipo pronto</a></small></td>
+    </tr>
+    <tr>
+      <td><span class="ordem">2</span></td>
+      <td class="sol"><b>Regra de oferta automatizada</b><small>Oferta nova exige definir oferta → grupo ali mesmo; oferta sem regra nunca fica invisível e a planilha deixa de ser editada à mão.</small></td>
+      <td>Fluxo 1 — desbloqueia lançamentos; aluno pago nunca fica sem destino</td>
+      <td><span class="badge alto">Alto</span></td>
+      <td><span class="badge baixa">Baixa</span></td>
+    </tr>
+    <tr>
+      <td><span class="ordem">3</span></td>
+      <td class="sol"><b>Reconciliação de identidade</b><small>Cruza transação × e-mail × nome e sugere o aluno certo quando os e-mails divergem; divergência vira fila de revisão humana, não acesso falho.</small></td>
+      <td>Fluxos 1 e 2 — ataca a raiz da maior fonte de tickets</td>
+      <td><span class="badge alto">Alto</span></td>
+      <td><span class="badge medio">Média</span></td>
+    </tr>
+  </table>
+
+  <h2><span class="n">3</span>Ordem de desenvolvimento</h2>
+  <div class="ataque">
+    <div class="passo"><b>1º · Painel</b><small>Maior dor com maior impacto (31% dos tickets, 2 pessoas para 1.300 conversas) — e é a base das soluções seguintes.</small></div>
+    <div class="passo"><b>2º · Regra de oferta</b><small>Criação e edição de ofertas, por API dos provedores, eliminando a necessidade de planilha manual.</small></div>
+    <div class="passo"><b>3º · Identidade</b><small>Depois que a pendência fica visível, ataca a causa raiz dos tickets de acesso — com revisão humana, não troca automática.</small></div>
+  </div>
+
+</div>
+</body>
+</html>

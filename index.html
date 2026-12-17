@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jornada do Aluno — Protótipo demonstrativo</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#" aria-label="SpeakJourney — início">
+    <img src="assets/logo-light.svg" alt="SpeakJourney">
+  </a>
+  <h1>Jornada do Aluno</h1>
+</header>
+
+<div id="app-bloqueado" style="display:none;padding:24px;">
+  <div class="erro-msg" role="alert">
+    Não foi possível acessar o armazenamento local deste navegador (modo privado ou permissões bloqueadas).
+    O protótipo precisa do localStorage para funcionar. Tente em uma janela normal do navegador.
+  </div>
+</div>
+
+<main>
+  <div id="toggle-views" class="toggle" role="group" aria-label="Alternar visão">
+    <button id="tab-admin" aria-pressed="true" onclick="switchView('admin')">Visão administrativa</button>
+    <button id="tab-aluno" aria-pressed="false" onclick="switchView('aluno')">Visão do aluno</button>
+  </div>
+
+  <!-- ================= VISÃO ADMINISTRATIVA ================= -->
+  <section id="view-admin" class="view active" aria-label="Visão administrativa">
+    <div id="cards-resumo" class="cards-resumo"></div>
+
+    <div class="card">
+      <h2>Fila de revisão de nível <span id="fila-contador" style="font-size:.85rem;color:var(--cinza);font-weight:400"></span></h2>
+      <div id="fila-nivel"></div>
+    </div>
+
+    <div class="card">
+      <h2>Eventos</h2>
+      <div style="margin-bottom:14px">
+        <button class="btn btn-primario" onclick="openWebhookModal()">⚡ Simular webhook</button>
+      </div>
+      <div class="filtros">
+        <label>Tipo de evento
+          <select id="filtro-tipo" onchange="onFilterChange('tipo', this.value)">
+            <option value="">Todos</option>
+            <option value="compra_aprovada">Compra aprovada</option>
+            <option value="reembolso">Reembolso</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="filtro-status" onchange="onFilterChange('status', this.value)">
+            <option value="">Todos</option>
+            <option value="pendente">Pendente</option>
+            <option value="revisado">Revisado</option>
+          </select>
+        </label>
+        <label>Plataforma
+          <select id="filtro-plataforma" onchange="onFilterChange('plataforma', this.value)">
+            <option value="">Todas</option>
+            <option value="A">Plataforma A</option>
+            <option value="B">Plataforma B</option>
+            <option value="C">Plataforma C</option>
+          </select>
+        </label>
+      </div>
+      <div class="tabela-scroll" id="tabela-scroll">
+        <table>
+          <caption class="sr-only">Eventos de vendas, acessos e reembolsos. Selecione uma linha para ver os detalhes.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Data e hora</th>
+              <th scope="col">Aluno</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Plataforma</th>
+              <th scope="col">Oferta</th>
+              <th scope="col">Status</th>
+              <th scope="col">Ações / pendências</th>
+            </tr>
+          </thead>
+          <tbody id="events-tbody"></tbody>
+        </table>
+      </div>
+      <div id="tabela-vazia" class="vazio" style="display:none">Nenhum evento corresponde aos filtros selecionados.</div>
+    </div>
+
+    <div id="painel-detalhe"></div>
+  </section>
+
+  <!-- ================= VISÃO DO ALUNO ================= -->
+  <section id="view-aluno" class="view" aria-label="Visão do aluno">
+    <div id="aluno-conteudo"></div>
+  </section>
+</main>
+
+<!-- ================= MODAL: SIMULAR WEBHOOK ================= -->
+<div id="modal-webhook" class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-webhook">
+    <h2 id="titulo-webhook">⚡ Simular webhook</h2>
+    <p style="color:var(--cinza);font-size:.9rem;margin-bottom:12px">
+      Cole um payload JSON para simular o recebimento de uma venda ou reembolso.
+      A simulação valida, normaliza e registra o evento <strong>localmente</strong> — nenhuma plataforma externa é contatada.
+    </p>
+    <div class="campo">
+      <label for="webhook-payload">Payload JSON</label>
+      <textarea id="webhook-payload" spellcheck="false" placeholder='{"event": "PURCHASE_APPROVED", …}'></textarea>
+    </div>
+    <div class="modal-acoes">
+      <button class="btn btn-secundario" onclick="loadExample('A')">Carregar exemplo Plataforma A</button>
+      <button class="btn btn-secundario" onclick="loadExample('B')">Carregar exemplo Plataforma B</button>
+      <button class="btn btn-primario" onclick="processWebhook()">Validar e processar</button>
+      <button class="btn btn-secundario" onclick="closeWebhookModal()">Fechar ✕</button>
+    </div>
+    <div id="webhook-resultado" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL: DADOS DE DEMONSTRAÇÃO ================= -->
+<div id="modal-dados" class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-dados">
+    <h2 id="titulo-dados">📦 Dados de demonstração</h2>
+    <p style="color:var(--cinza);font-size:.92rem;margin-bottom:12px">
+      Todos os dados são <strong>fictícios</strong>, carregados no primeiro acesso e mantidos no localStorage deste navegador.
+    </p>
+    <ul style="margin:0 0 12px 20px;font-size:.92rem">
+      <li><strong>12 vendas</strong> (V001–V012) — Anexo A</li>
+      <li><strong>2 ofertas cadastradas</strong> (Programa Anual, Programa Anual 12x — grupo “Alunos”, 12 meses). “Oferta Janeiro” <strong>não</strong> está cadastrada</li>
+      <li><strong>10 membros</strong> da comunidade — Anexo C</li>
+      <li><strong>Fila inicial de avaliação de nível</strong> — Anexo D</li>
+    </ul>
+    <h3 style="font-size:.95rem;margin-bottom:6px">Casos de demonstração incluídos</h3>
+    <ul style="margin:0 0 12px 20px;font-size:.9rem;color:var(--cinza)">
+      <li><strong>Oferta Janeiro</strong>: oferta sem regra de acesso</li>
+      <li><strong>Elisa Rocha</strong>: e-mail com maiúsculas e espaço extra, normalizado no webhook</li>
+      <li><strong>Gabi Costa</strong>: e-mail da venda diferente do cadastro — exige revisão humana</li>
+      <li><strong>Julia Ramos</strong>: reembolso com membro ainda presente — revisar acesso</li>
+      <li><strong>Diego Alves</strong>: último acesso “nunca” — possível questão de onboarding</li>
+      <li><strong>Leo Martins</strong>: expiração estimada (venda + 12 meses, estimativa)</li>
+    </ul>
+    <p style="font-size:.85rem;color:var(--ambar)">⚠ Não insira dados pessoais reais de alunos neste protótipo.</p>
+    <div class="modal-acoes">
+      <button class="btn btn-primario" onclick="closeDemoInfo()">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: CONCLUIR REVISÃO DE NÍVEL ================= -->
+<div id="modal-revisao" class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-revisao" style="max-width:560px">
+    <h2 id="titulo-revisao">✔ Concluir revisão de nível</h2>
+    <p style="color:var(--cinza);font-size:.9rem;margin-bottom:4px">
+      Aluno: <strong id="review-aluno">—</strong> <small id="review-email"></small><br>
+      Recomendado pela autoavaliação: <strong id="review-recomendado">—</strong>
+      — atribuir um nível diferente não altera o relatório.
+    </p>
+    <div class="campo">
+      <label for="review-nome">Nome do aluno</label>
+      <input id="review-nome" type="text">
+    </div>
+    <div class="campo">
+      <label for="review-nivel">Nível atribuído</label>
+      <select id="review-nivel">
+        <option>Básico</option>
+        <option>Intermediário</option>
+        <option>Avançado</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="review-agenda">Agendar avaliação 1:1 (opcional)</label>
+      <input id="review-agenda" type="datetime-local">
+    </div>
+    <div class="campo">
+      <label for="review-mensagem">Mensagem ao aluno (opcional)</label>
+      <textarea id="review-mensagem" rows="3" style="min-height:80px;font-family:inherit;font-size:.95rem" placeholder="Ex.: Parabéns! Vamos te mover para a turma Intermediária a partir de segunda…"></textarea>
+    </div>
+    <div class="modal-acoes">
+      <button class="btn btn-secundario" onclick="closeReviewModal()">Cancelar</button>
+      <button class="btn btn-primario" onclick="saveReview()">Salvar revisão</button>
+    </div>
+    <p style="font-size:.85rem;color:var(--cinza)">Simulação local — nenhuma turma, grupo ou mensagem real é enviada.</p>
+  </div>
+</div>
+
+<!-- ================= MODAL: EDITAR ALUNO ================= -->
+<div id="modal-aluno" class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-aluno" style="max-width:560px">
+    <h2 id="titulo-aluno">✎ Editar aluno</h2>
+    <p style="color:var(--cinza);font-size:.9rem;margin-bottom:4px">
+      <strong id="aluno-modal-nome">—</strong> · <span id="aluno-modal-email"></span> —
+      tudo vira rascunho até clicar em <strong>Salvar</strong>.
+    </p>
+    <div class="campo">
+      <label for="aluno-nome">Nome</label>
+      <input id="aluno-nome" type="text">
+    </div>
+    <div class="campo">
+      <label for="aluno-status">Status</label>
+      <select id="aluno-status">
+        <option>ativo</option>
+        <option>onboarding</option>
+        <option>suspenso</option>
+        <option>inativo</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="aluno-grupo">Comunidade / grupo</label>
+      <input id="aluno-grupo" type="text">
+    </div>
+    <div class="campo">
+      <label for="aluno-telefone">Telefone</label>
+      <input id="aluno-telefone" type="text" placeholder="+55 (41) …">
+    </div>
+    <div class="campo">
+      <label for="aluno-senha">Senha de acesso à comunidade</label>
+      <input id="aluno-senha" type="password" placeholder="••••••••">
+    </div>
+    <div class="campo">
+      <label>Pendências e ações do aluno <small style="font-weight:400;color:var(--cinza)">(clique no ✕ para marcar remoção — efetiva só ao salvar)</small></label>
+      <div id="aluno-pendencias" class="lista-chips"></div>
+    </div>
+    <div class="modal-acoes">
+      <button class="btn btn-secundario" onclick="closeStudentModal()">Cancelar</button>
+      <button class="btn btn-primario" onclick="saveStudentEdits()">Salvar</button>
+    </div>
+    <p style="font-size:.85rem;color:var(--cinza)">Simulação local — nenhum sistema real é alterado. O e-mail não é editável aqui: divergência de e-mail exige revisão do evento.</p>
+  </div>
+</div>
+
+<div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+<footer>
+  <img src="assets/logo-color.svg" alt="SpeakJourney">
+  Jornada do Aluno — protótipo demonstrativo, sem backend. Dados fictícios armazenados somente neste navegador.
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>init();</script>
+</body>
+</html>
